@@ -158,7 +158,7 @@ class StrictEnvironment(ExtensionLoaderMixin, Environment):
         # cookiecutter's standard default (True) to preserve template newlines.
         if 'keep_trailing_newline' not in kwargs:
             kwargs['keep_trailing_newline'] = cc_context.get(
-                '_keep_trailing_newline'
+                '_keep_trailing_newline', True
             )
 
         super().__init__(undefined=StrictUndefined, **kwargs)
