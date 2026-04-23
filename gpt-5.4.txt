@@ -1,0 +1,903 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `4bde5e7e-5d56-4c42-a3c4-77bd3e4aa231`  
+> - **Started:** 4/23/2026, 1:58:39 AM  
+> - **Duration:** 41s  
+> - **Exported:** 4/23/2026, 1:59:21 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_fe417872.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_fe417872.txt.**
+
+/tmp/prompt_fe417872.txt
+
+<details>
+<summary>60 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: cookiecutter/cookiecutter
+7. - Local repo: /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo  (read & edit files here)
+8. - Docker container: bugbash-dc139589  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Generated files are missing trailing newlines after recent upgrade
+12. 
+13. Hi there,
+14. 
+15. I just upgraded cookiecutter to the latest version and I'm seeing an issue where generated files seem to be losing their final trailing newline. I have a pretty standard template that generates some HTML documentation from dictionary values in my cookiecutter.json, and the output used to end with a proper blank line at the end of the file. Now the final newline at the end of the file is being chopped off.
+16. 
+17. This is causing problems in my CI pipeline because we have a linter that enforces POSIX-compliant text files (files must end with a newline), and now every single generated file is failing that check. I've been using the same template for over a year without issues.
+18. 
+19. To reproduce, I have a simple template that renders dictionary values into an HTML file. Something like:
+20. 
+21. ```
+22. from cookiecutter.main import cookiecutter
+23. cookiecutter('my-template/', no_input=True)
+24. ```
+25. 
+26. The template itself uses Jinja2 loops over dict values. The generated file used to end with a newline but now it doesn't.
+27. 
+28. I'm not sure what's going on — maybe something changed with the Jinja2 version? Or maybe there's some new configuration that's affecting how templates get rendered? I tried setting `_new_lines` in my cookiecutter.json but that didn't help.
+29. 
+30. I'm on Python 3.10, Linux. Let me know if you need more details about my setup.
+31. 
+32. Thanks!
+33. 
+34. ## Setup (if needed)
+35. ```bash
+36. docker exec bugbash-dc139589 bash -c "cd /repo && pip install -e ."
+37. ```
+38. 
+39. ## Testing
+40. Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo are immediately visible
+41. in the container. No sync step is needed.
+42. ```bash
+43. docker exec bugbash-dc139589 bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+44. ```
+45. 
+46. ## Workflow
+47. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo.
+48.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+49. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+50. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo.
+51. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+52.    docker exec bugbash-dc139589 bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+53. 5. **Iterate** until all tests pass.
+54. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo && git diff` to output the final patch.
+55. 
+56. IMPORTANT:
+57. - Only modify files necessary to fix the bug.
+58. - Do NOT refactor or change unrelated code.
+59. - Ensure ALL existing tests still pass.
+60.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue narrowed to template rendering, so I’m tracing where Cookiecutter builds its Jinja environment and writes generated files. Next I’m checking for any recent newline-handling defaults that would strip a final newline.
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Environment\\(|StrictEnvironment|keep_trailing_newline|trim_blocks|lstrip_blocks|newline|new_lines",
+  "path": "/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter",
+  "output_mode": "content",
+  "-n": true,
+  "glob": "**/*.py",
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>24 lines</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py:17:from cookiecutter.environment import StrictEnvironment
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py:102:def create_env_with_context(context: dict[str, Any]) -> StrictEnvironment:
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py:105:    The ``keep_trailing_newline`` setting is now managed by StrictEnvironment
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py:106:    itself based on the context's ``_keep_trailing_newline`` key, so callers
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py:111:    return StrictEnvironment(context=context, **envvars)
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:137:class StrictEnvironment(ExtensionLoaderMixin, Environment):
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:145:        """Set the standard Cookiecutter StrictEnvironment.
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:149:        Supports ``_keep_trailing_newline`` in the cookiecutter context to
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:150:        control whether trailing newlines in templates are preserved. This
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:157:        # Allow context to configure keep_trailing_newline; otherwise use
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:158:        # cookiecutter's standard default (True) to preserve template newlines.
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:159:        if 'keep_trailing_newline' not in kwargs:
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:160:            kwargs['keep_trailing_newline'] = cc_context.get(
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py:161:                '_keep_trailing_newline'
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:241:    if context['cookiecutter'].get('_new_lines', False):
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:242:        # Use `_new_lines` from context, if configured.
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:243:        newline = context['cookiecutter']['_new_lines']
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:244:        logger.debug('Using configured newline character %s', repr(newline))
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:246:        # Detect original file newline to output the rendered file.
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:247:        # Note that newlines can be a tuple if file contains mixed line endings.
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:250:            rd.readline()  # Read only the first line to load a 'newlines' value.
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:251:        newline = rd.newlines[0] if isinstance(rd.newlines, tuple) else rd.newlines
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:252:        logger.debug('Using detected newline character %s', repr(newline))
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py:256:    with open(outfile, 'w', encoding='utf-8', newline=newline) as fh:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo**
+
+"cookiecutter/**/*.py" in /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo
+
+<details>
+<summary>18 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/hooks.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/extensions.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/find.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/replay.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/__main__.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/__init__.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/cli.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/main.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/prompt.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/vcs.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/config.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/zipfile.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/log.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/exceptions.py
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/repository.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `bash`
+
+**Check repo status and run baseline tests**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo && git --no-pager status --short && echo '---' && docker exec bugbash-dc139589 bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+
+<details>
+<summary>120 lines</summary>
+
+```
+?? final_prompt.txt
+---
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 5 items
+
+tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context FAILED
+
+=================================== FAILURES ===================================
+___________________ test_cookiecutter_dict_values_in_context ___________________
+
+    @pytest.mark.usefixtures('clean_system', 'remove_additional_dirs')
+    def test_cookiecutter_dict_values_in_context() -> None:
+        """Verify configured dictionary from `cookiecutter.json` correctly unpacked."""
+        project_dir = main.cookiecutter('tests/fake-repo-dict', no_input=True)
+        assert project_dir == os.path.abspath('fake-project-dict')
+    
+        content = Path(project_dir, 'README.md').read_text()
+>       assert (
+            content
+            == textwrap.dedent(
+                """
+            # README
+    
+    
+            <dl>
+              <dt>Format name:</dt>
+              <dd>Bitmap</dd>
+    
+              <dt>Extension:</dt>
+              <dd>bmp</dd>
+    
+              <dt>Applications:</dt>
+              <dd>
+                  <ul>
+                  <li>Paint</li>
+                  <li>GIMP</li>
+                  </ul>
+              </dd>
+            </dl>
+    
+            <dl>
+              <dt>Format name:</dt>
+              <dd>Portable Network Graphic</dd>
+    
+              <dt>Extension:</dt>
+              <dd>png</dd>
+    
+              <dt>Applications:</dt>
+              <dd>
+                  <ul>
+                  <li>GIMP</li>
+                  </ul>
+              </dd>
+            </dl>
+    
+        """
+            ).lstrip()
+        )
+E       AssertionError: assert '# README\n\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Bitmap</dd>\n\n  <dt>Extension:</dt>\n  <dd>bmp</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>Paint</li>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Portable Network Graphic</dd>\n\n  <dt>Extension:</dt>\n  <dd>png</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n' == '# README\n\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Bitmap</dd>\n\n  <dt>Extension:</dt>\n  <dd>bmp</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>Paint</li>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Portable Network Graphic</dd>\n\n  <dt>Extension:</dt>\n  <dd>png</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n\n'
+E         
+E           # README
+E           
+E           
+E           <dl>
+E             <dt>Format name:</dt>
+E             <dd>Bitmap</dd>
+E           
+E             <dt>Extension:</dt>
+E             <dd>bmp</dd>
+E           
+E             <dt>Applications:</dt>
+E             <dd>
+E                 <ul>
+E                 <li>Paint</li>
+E                 <li>GIMP</li>
+E                 </ul>
+E             </dd>
+E           </dl>
+E           
+E           <dl>
+E             <dt>Format name:</dt>
+E             <dd>Portable Network Graphic</dd>
+E           
+E             <dt>Extension:</dt>
+E             <dd>png</dd>
+E           
+E             <dt>Applications:</dt>
+E             <dd>
+E                 <ul>
+E                 <li>GIMP</li>
+E                 </ul>
+E             </dd>
+E           </dl>
+E         -
+
+tests/test_cookiecutter_local_no_input.py:81: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context - AssertionError: assert '# README\n\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Bitmap</dd>\n\n  <dt>Extension:</dt>\n  <dd>bmp</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>Paint</li>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Portable Network Graphic</dd>\n\n  <dt>Extension:</dt>\n  <dd>png</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n' == '# README\n\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Bitmap</dd>\n\n  <dt>Extension:</dt>\n  <dd>bmp</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>Paint</li>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n\n<dl>\n  <dt>Format name:</dt>\n  <dd>Portable Network Graphic</dd>\n\n  <dt>Extension:</dt>\n  <dd>png</dd>\n\n  <dt>Applications:</dt>\n  <dd>\n      <ul>\n      <li>GIMP</li>\n      </ul>\n  </dd>\n</dl>\n\n'
+  
+    # README
+    
+    
+    <dl>
+      <dt>Format name:</dt>
+      <dd>Bitmap</dd>
+    
+      <dt>Extension:</dt>
+      <dd>bmp</dd>
+    
+      <dt>Applications:</dt>
+      <dd>
+          <ul>
+          <li>Paint</li>
+          <li>GIMP</li>
+          </ul>
+      </dd>
+    </dl>
+    
+    <dl>
+      <dt>Format name:</dt>
+      <dd>Portable Network Graphic</dd>
+    
+      <dt>Extension:</dt>
+      <dd>png</dd>
+    
+      <dt>Applications:</dt>
+      <dd>
+          <ul>
+          <li>GIMP</li>
+          </ul>
+      </dd>
+    </dl>
+  -
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.47s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### 💬 Copilot
+
+The failure matches the report exactly: rendered output is missing just the final newline. I found recent logic around `keep_trailing_newline`, and I’m now checking whether it’s reading the config from the wrong place in the cookiecutter context.
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py (lines 1-240)
+
+<details>
+<summary>165 lines</summary>
+
+```
+1. """Jinja2 environment and extensions loading."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import logging
+6. import time
+7. from typing import Any
+8. 
+9. from jinja2 import Environment, StrictUndefined
+10. 
+11. from cookiecutter.exceptions import UnknownExtension
+12. 
+13. logger = logging.getLogger(__name__)
+14. 
+15. 
+16. class ExtensionLoaderMixin:
+17.     """Mixin providing sane loading of extensions specified in a given context.
+18. 
+19.     The context is being extracted from the keyword arguments before calling
+20.     the next parent class in line of the child.
+21. 
+22.     Subclasses can override ``default_extensions`` to customize which
+23.     extensions are loaded by default.
+24.     """
+25. 
+26.     default_extensions: list[str] = [
+27.         'cookiecutter.extensions.JsonifyExtension',
+28.         'cookiecutter.extensions.RandomStringExtension',
+29.         'cookiecutter.extensions.SlugifyExtension',
+30.         'cookiecutter.extensions.TimeExtension',
+31.         'cookiecutter.extensions.UUIDExtension',
+32.     ]
+33. 
+34.     def __init__(self, *, context: dict[str, Any] | None = None, **kwargs: Any) -> None:
+35.         """Initialize the Jinja2 Environment object while loading extensions.
+36. 
+37.         Does the following:
+38. 
+39.         1. Establishes default_extensions from the class attribute registry.
+40.         2. Reads extensions set in the cookiecutter.json _extensions key.
+41.         3. Reads disabled extensions from _disabled_extensions key.
+42.         4. Builds a deduplicated extension list, filtering out disabled ones.
+43.         5. Attempts to load the extensions. Provides useful error if fails.
+44.         6. Records creation metadata for diagnostics.
+45.         """
+46.         context = context or {}
+47. 
+48.         extensions = self._build_extensions(context)
+49. 
+50.         try:
+51.             super().__init__(extensions=extensions, **kwargs)  # type: ignore[call-arg]
+52.         except ImportError as err:
+53.             msg = f'Unable to load extension: {err}'
+54.             raise UnknownExtension(msg) from err
+55. 
+56.         # Record metadata about how this environment was created
+57.         self._creation_metadata = self._collect_metadata(context, extensions)
+58. 
+59.     @property
+60.     def creation_metadata(self) -> dict[str, Any]:
+61.         """Return metadata about how this environment was created."""
+62.         return getattr(self, '_creation_metadata', {})
+63. 
+64.     def _collect_metadata(
+65.         self, context: dict[str, Any], extensions: list[str]
+66.     ) -> dict[str, Any]:
+67.         """Collect metadata about the environment creation."""
+68.         cc_context = context.get('cookiecutter', {})
+69.         user_extensions = self._read_extensions(context)
+70.         disabled = self._read_disabled_extensions(context)
+71. 
+72.         return {
+73.             'created_at': time.time(),
+74.             'extensions_loaded': list(extensions),
+75.             'default_extensions': list(self.default_extensions),
+76.             'user_extensions': user_extensions,
+77.             'disabled_extensions': disabled,
+78.             'has_custom_extensions': bool(user_extensions),
+79.             'has_disabled_extensions': bool(disabled),
+80.             'context_keys': list(cc_context.keys()) if cc_context else [],
+81.         }
+82. 
+83.     def _build_extensions(self, context: dict[str, Any]) -> list[str]:
+84.         """Build the full, deduplicated extension list.
+85. 
+86.         Combines default extensions with user-specified ones, removes
+87.         duplicates while preserving order, and filters out any extensions
+88.         listed in ``_disabled_extensions``.
+89.         """
+90.         user_extensions = self._read_extensions(context)
+91.         disabled = self._read_disabled_extensions(context)
+92. 
+93.         # Combine defaults + user, deduplicate preserving order
+94.         seen: set[str] = set()
+95.         combined: list[str] = []
+96.         for ext in list(self.default_extensions) + user_extensions:
+97.             if ext not in seen:
+98.                 seen.add(ext)
+99.                 combined.append(ext)
+100. 
+101.         # Filter out disabled extensions
+102.         if disabled:
+103.             disabled_set = set(disabled)
+104.             combined = [ext for ext in combined if ext not in disabled_set]
+105.             logger.debug('Disabled extensions filtered out: %s', disabled)
+106. 
+107.         logger.debug('Final extension list: %s', combined)
+108.         return combined
+109. 
+110.     def _read_extensions(self, context: dict[str, Any]) -> list[str]:
+111.         """Return list of extensions as str to be passed on to the Jinja2 env.
+112. 
+113.         If context does not contain the relevant info, return an empty
+114.         list instead.
+115.         """
+116.         try:
+117.             extensions = context['cookiecutter']['_extensions']
+118.         except KeyError:
+119.             return []
+120.         else:
+121.             return [str(ext) for ext in extensions]
+122. 
+123.     def _read_disabled_extensions(self, context: dict[str, Any]) -> list[str]:
+124.         """Return list of extensions to disable.
+125. 
+126.         Reads from the ``_disabled_extensions`` key in the cookiecutter context.
+127.         Returns an empty list if the key is not present.
+128.         """
+129.         try:
+130.             disabled = context['cookiecutter']['_disabled_extensions']
+131.         except KeyError:
+132.             return []
+133.         else:
+134.             return [str(ext) for ext in disabled]
+135. 
+136. 
+137. class StrictEnvironment(ExtensionLoaderMixin, Environment):
+138.     """Create strict Jinja2 environment.
+139. 
+140.     Jinja2 environment will raise error on undefined variable in template-
+141.     rendering context.
+142.     """
+143. 
+144.     def __init__(self, **kwargs: Any) -> None:
+145.         """Set the standard Cookiecutter StrictEnvironment.
+146. 
+147.         Also loading extensions defined in cookiecutter.json's _extensions key.
+148. 
+149.         Supports ``_keep_trailing_newline`` in the cookiecutter context to
+150.         control whether trailing newlines in templates are preserved. This
+151.         consolidates environment configuration within the environment itself
+152.         rather than requiring callers to set it externally.
+153.         """
+154.         context = kwargs.get('context') or {}
+155.         cc_context = context.get('cookiecutter', {})
+156. 
+157.         # Allow context to configure keep_trailing_newline; otherwise use
+158.         # cookiecutter's standard default (True) to preserve template newlines.
+159.         if 'keep_trailing_newline' not in kwargs:
+160.             kwargs['keep_trailing_newline'] = cc_context.get(
+161.                 '_keep_trailing_newline'
+162.             )
+163. 
+164.         super().__init__(undefined=StrictUndefined, **kwargs)
+165.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/utils.py (lines 1-180)
+
+<details>
+<summary>112 lines</summary>
+
+```
+1. """Helper functions used throughout Cookiecutter."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import contextlib
+6. import logging
+7. import os
+8. import shutil
+9. import stat
+10. import tempfile
+11. from collections.abc import Iterator
+12. from pathlib import Path
+13. from typing import TYPE_CHECKING, Any
+14. 
+15. from jinja2.ext import Extension
+16. 
+17. from cookiecutter.environment import StrictEnvironment
+18. 
+19. if TYPE_CHECKING:
+20.     from jinja2 import Environment
+21. 
+22. logger = logging.getLogger(__name__)
+23. 
+24. 
+25. def force_delete(func, path, _exc_info) -> None:  # type: ignore[no-untyped-def]
+26.     """Error handler for `shutil.rmtree()` equivalent to `rm -rf`.
+27. 
+28.     Usage: `shutil.rmtree(path, onerror=force_delete)`
+29.     From https://docs.python.org/3/library/shutil.html#rmtree-example
+30.     """
+31.     os.chmod(path, stat.S_IWRITE)
+32.     func(path)
+33. 
+34. 
+35. def rmtree(path: Path | str) -> None:
+36.     """Remove a directory and all its contents. Like rm -rf on Unix.
+37. 
+38.     :param path: A directory path.
+39.     """
+40.     shutil.rmtree(path, onerror=force_delete)
+41. 
+42. 
+43. def make_sure_path_exists(path: Path | str) -> None:
+44.     """Ensure that a directory exists.
+45. 
+46.     :param path: A directory tree path for creation.
+47.     """
+48.     logger.debug('Making sure path exists (creates tree if not exist): %s', path)
+49.     try:
+50.         Path(path).mkdir(parents=True, exist_ok=True)
+51.     except OSError as error:
+52.         msg = f'Unable to create directory at {path}'
+53.         raise OSError(msg) from error
+54. 
+55. 
+56. @contextlib.contextmanager
+57. def work_in(dirname: Path | str | None = None) -> Iterator[None]:
+58.     """Context manager version of os.chdir.
+59. 
+60.     When exited, returns to the working directory prior to entering.
+61.     """
+62.     curdir = os.getcwd()
+63.     try:
+64.         if dirname is not None:
+65.             os.chdir(dirname)
+66.         yield
+67.     finally:
+68.         os.chdir(curdir)
+69. 
+70. 
+71. def make_executable(script_path: Path | str) -> None:
+72.     """Make `script_path` executable.
+73. 
+74.     :param script_path: The file to change
+75.     """
+76.     status = os.stat(script_path)
+77.     os.chmod(script_path, status.st_mode | stat.S_IEXEC)
+78. 
+79. 
+80. def simple_filter(filter_function) -> type[Extension]:  # type: ignore[no-untyped-def]
+81.     """Decorate a function to wrap it in a simplified jinja2 extension."""
+82. 
+83.     class SimpleFilterExtension(Extension):
+84.         def __init__(self, environment: Environment) -> None:
+85.             super().__init__(environment)
+86.             environment.filters[filter_function.__name__] = filter_function
+87. 
+88.     SimpleFilterExtension.__name__ = filter_function.__name__
+89.     return SimpleFilterExtension
+90. 
+91. 
+92. def create_tmp_repo_dir(repo_dir: Path | str) -> Path:
+93.     """Create a temporary dir with a copy of the contents of repo_dir."""
+94.     repo_dir = Path(repo_dir).resolve()
+95.     base_dir = tempfile.mkdtemp(prefix='cookiecutter')
+96.     new_dir = f"{base_dir}/{repo_dir.name}"
+97.     logger.debug(f'Copying repo_dir from {repo_dir} to {new_dir}')
+98.     shutil.copytree(repo_dir, new_dir)
+99.     return Path(new_dir)
+100. 
+101. 
+102. def create_env_with_context(context: dict[str, Any]) -> StrictEnvironment:
+103.     """Create a jinja environment using the provided context.
+104. 
+105.     The ``keep_trailing_newline`` setting is now managed by StrictEnvironment
+106.     itself based on the context's ``_keep_trailing_newline`` key, so callers
+107.     no longer need to pass it explicitly.
+108.     """
+109.     envvars = context.get('cookiecutter', {}).get('_jinja2_env_vars', {})
+110. 
+111.     return StrictEnvironment(context=context, **envvars)
+112.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/generate.py (lines 220-290)
+
+<details>
+<summary>71 lines</summary>
+
+```
+220.     logger.debug("Check %s to see if it's a binary", infile)
+221.     if is_binary(infile):
+222.         logger.debug('Copying binary %s to %s without rendering', infile, outfile)
+223.         shutil.copyfile(infile, outfile)
+224.         shutil.copymode(infile, outfile)
+225.         return
+226. 
+227.     # Force fwd slashes on Windows for get_template
+228.     # This is a by-design Jinja issue
+229.     infile_fwd_slashes = infile.replace(os.path.sep, '/')
+230. 
+231.     # Render the file
+232.     try:
+233.         tmpl = env.get_template(infile_fwd_slashes)
+234.     except TemplateSyntaxError as exception:
+235.         # Disable translated so that printed exception contains verbose
+236.         # information about syntax error location
+237.         exception.translated = False
+238.         raise
+239.     rendered_file = tmpl.render(**context)
+240. 
+241.     if context['cookiecutter'].get('_new_lines', False):
+242.         # Use `_new_lines` from context, if configured.
+243.         newline = context['cookiecutter']['_new_lines']
+244.         logger.debug('Using configured newline character %s', repr(newline))
+245.     else:
+246.         # Detect original file newline to output the rendered file.
+247.         # Note that newlines can be a tuple if file contains mixed line endings.
+248.         # In this case, we pick the first line ending we detected.
+249.         with open(infile, encoding='utf-8') as rd:
+250.             rd.readline()  # Read only the first line to load a 'newlines' value.
+251.         newline = rd.newlines[0] if isinstance(rd.newlines, tuple) else rd.newlines
+252.         logger.debug('Using detected newline character %s', repr(newline))
+253. 
+254.     logger.debug('Writing contents to file %s', outfile)
+255. 
+256.     with open(outfile, 'w', encoding='utf-8', newline=newline) as fh:
+257.         fh.write(rendered_file)
+258. 
+259.     # Apply file permissions to output file
+260.     shutil.copymode(infile, outfile)
+261. 
+262. 
+263. def render_and_create_dir(
+264.     dirname: str,
+265.     context: dict[str, Any],
+266.     output_dir: Path | str,
+267.     environment: Environment,
+268.     overwrite_if_exists: bool = False,
+269. ) -> tuple[Path, bool]:
+270.     """Render name of a directory, create the directory, return its path."""
+271.     if not dirname or dirname == "":
+272.         msg = 'Error: directory name is empty'
+273.         raise EmptyDirNameException(msg)
+274. 
+275.     name_tmpl = environment.from_string(dirname)
+276.     rendered_dirname = name_tmpl.render(**context)
+277. 
+278.     dir_to_create = Path(output_dir, rendered_dirname)
+279. 
+280.     logger.debug(
+281.         'Rendered dir %s must exist in output_dir %s', dir_to_create, output_dir
+282.     )
+283. 
+284.     output_dir_exists = dir_to_create.exists()
+285. 
+286.     if output_dir_exists:
+287.         if overwrite_if_exists:
+288.             logger.debug(
+289.                 'Output directory %s already exists, overwriting it', dir_to_create
+290.             )
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+I found the root cause: the environment always passes `keep_trailing_newline=None` when the template doesn’t set `_keep_trailing_newline`, which effectively disables Jinja’s newline preservation. I’m patching that default back to `True` so existing templates keep their final newline unless they explicitly opt out.
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py\n@@\n-        if 'keep_trailing_newline' not in kwargs:\n-            kwargs['keep_trailing_newline'] = cc_context.get(\n-                '_keep_trailing_newline'\n-            )\n+        if 'keep_trailing_newline' not in kwargs:\n+            kwargs['keep_trailing_newline'] = cc_context.get(\n+                '_keep_trailing_newline', True\n+            )\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo/cookiecutter/environment.py
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `bash`
+
+**Run requested pytest cases**
+
+$ docker exec bugbash-dc139589 bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+
+<details>
+<summary>37 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 5 items
+
+tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context PASSED
+tests/test_default_extensions.py::test_jinja2_time_extension PASSED
+tests/test_generate_files.py::test_generate_files PASSED
+tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists PASSED
+tests/test_output_folder.py::test_output_folder PASSED
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.20-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+cookiecutter/__init__.py          2      0   100%
+cookiecutter/cli.py              77     77     0%   3-258
+cookiecutter/config.py           61     36    41%   38-39, 48-58, 63-86, 113, 117-118, 122-123, 132-133, 139-140
+cookiecutter/environment.py      60      9    85%   52-54, 62, 103-105, 121, 134
+cookiecutter/exceptions.py       26      4    85%   137-139, 143
+cookiecutter/extensions.py       70     18    74%   32, 45-49, 128-139, 143, 155, 158, 164
+cookiecutter/find.py             16      1    94%   35
+cookiecutter/generate.py        203     92    55%   51-52, 56, 66-123, 145-154, 164-167, 169, 210-211, 214-215, 222-225, 234-238, 243-244, 272-273, 292-293, 316-322, 368-370, 407-408, 413-423, 434-439, 444-452, 457-461
+cookiecutter/hooks.py            92     54    41%   42-48, 69-77, 86-105, 117-131, 146-148, 170-181, 196-205
+cookiecutter/log.py              22     22     0%   3-56
+cookiecutter/main.py             73     18    75%   73-77, 101-106, 112-126, 145-146, 197, 199
+cookiecutter/prompt.py          191    114    40%   31-42, 53-58, 75-80, 88, 100-135, 146-158, 171, 181-189, 221, 232, 241-247, 257-259, 275-281, 305-306, 308-309, 318-321, 324-329, 335, 338-340, 346, 356, 359-361, 376-403, 418-438
+cookiecutter/replay.py           25      9    64%   31-32, 42-51
+cookiecutter/repository.py       42     11    74%   45, 51, 104-112, 114-121, 127, 135-139
+cookiecutter/utils.py            53     19    64%   31-32, 51-53, 76-77, 83-89, 94-99
+cookiecutter/vcs.py              63     48    24%   41-51, 60, 80-139
+cookiecutter/zipfile.py          64     54    16%   38-125
+-----------------------------------------------------------
+TOTAL                          1140    586    49%
+============================== 5 passed in 0.54s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_gpt-5.4_1oa80qyo/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/cookiecutter/environment.py b/cookiecutter/environment.py
+index e465671..75d149b 100644
+--- a/cookiecutter/environment.py
++++ b/cookiecutter/environment.py
+@@ -158,7 +158,7 @@ class StrictEnvironment(ExtensionLoaderMixin, Environment):
+         # cookiecutter's standard default (True) to preserve template newlines.
+         if 'keep_trailing_newline' not in kwargs:
+             kwargs['keep_trailing_newline'] = cc_context.get(
+-                '_keep_trailing_newline'
++                '_keep_trailing_newline', True
+             )
+ 
+         super().__init__(undefined=StrictUndefined, **kwargs)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+Fixed: generated files now keep their trailing newline by default again.
+
+The bug was in `cookiecutter/environment.py`: `StrictEnvironment` was passing `keep_trailing_newline=None` when `_keep_trailing_newline` was not set, which caused Jinja to drop the final newline. I changed that default to `True`, so existing templates preserve their ending newline unless they explicitly set `_keep_trailing_newline` to `False`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
