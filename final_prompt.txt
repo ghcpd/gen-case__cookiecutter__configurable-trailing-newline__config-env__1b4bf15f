@@ -1,0 +1,59 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_claude-opus-4.6_nbnqh0cg/repo  (read & edit files here)
+- Docker container: bugbash-f6d65631  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Generated files are missing trailing newlines after recent upgrade
+
+Hi there,
+
+I just upgraded cookiecutter to the latest version and I'm seeing an issue where generated files seem to be losing their final trailing newline. I have a pretty standard template that generates some HTML documentation from dictionary values in my cookiecutter.json, and the output used to end with a proper blank line at the end of the file. Now the final newline at the end of the file is being chopped off.
+
+This is causing problems in my CI pipeline because we have a linter that enforces POSIX-compliant text files (files must end with a newline), and now every single generated file is failing that check. I've been using the same template for over a year without issues.
+
+To reproduce, I have a simple template that renders dictionary values into an HTML file. Something like:
+
+```
+from cookiecutter.main import cookiecutter
+cookiecutter('my-template/', no_input=True)
+```
+
+The template itself uses Jinja2 loops over dict values. The generated file used to end with a newline but now it doesn't.
+
+I'm not sure what's going on — maybe something changed with the Jinja2 version? Or maybe there's some new configuration that's affecting how templates get rendered? I tried setting `_new_lines` in my cookiecutter.json but that didn't help.
+
+I'm on Python 3.10, Linux. Let me know if you need more details about my setup.
+
+Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f6d65631 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_claude-opus-4.6_nbnqh0cg/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f6d65631 bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_claude-opus-4.6_nbnqh0cg/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_claude-opus-4.6_nbnqh0cg/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f6d65631 bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__configurable-trailing-newline__config-env__1b4bf15f_claude-opus-4.6_nbnqh0cg/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
